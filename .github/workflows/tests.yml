@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@v4
+
+      - name: Audit cask
+        if: ${{ hashFiles('Casks/capstan.rb') != '' }}
+        run: brew audit --cask --strict --online Casks/capstan.rb
+
+      - name: Install cask
+        if: ${{ hashFiles('Casks/capstan.rb') != '' }}
+        run: brew install --cask ./Casks/capstan.rb
+
+      - name: Note empty tap
+        if: ${{ hashFiles('Casks/capstan.rb') == '' }}
+        run: echo "::notice::Casks/capstan.rb is not published yet; audit and install are skipped."
